@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Network Intrusion Detection</title>
+<style>
+body {
+    background: #0f172a;
+    color: white;
+    font-family: Arial;
+}
+
+.container {
+    width: 90%;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    color: #22c55e;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    margin: 15px;
+    border-radius: 10px;
+}
+
+input, select {
+    padding: 8px;
+    margin: 5px;
+    width: 150px;
+}
+
+button {
+    background: #22c55e;
+    padding: 10px 20px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+#result {
+    text-align: center;
+    font-size: 22px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Network Inrtusion Detection Dashboard</h1>
+
+<div class="container">
+
+<div class="card">
+<h3>Basic Features</h3>
+
+<input type="number" id="duration" placeholder="Duration">
+
+<select id="protocol_type">
+<option value="tcp">TCP</option>
+<option value="udp">UDP</option>
+<option value="icmp">ICMP</option>
+</select>
+
+<select id="service">
+<option value="http">HTTP</option>
+<option value="ftp">FTP</option>
+<option value="smtp">SMTP</option>
+</select>
+
+<select id="flag">
+<option value="SF">SF</option>
+<option value="S0">S0</option>
+<option value="REJ">REJ</option>
+</select>
+
+<input type="number" id="src_bytes" placeholder="Src Bytes">
+<input type="number" id="dst_bytes" placeholder="Dst Bytes">
+</div>
+
+<div class="card">
+<h3>Traffic Features</h3>
+
+<input type="number" id="count" placeholder="Count">
+<input type="number" id="srv_count" placeholder="Srv Count">
+
+<input type="number" step="0.01" id="serror_rate" placeholder="Serror Rate">
+<input type="number" step="0.01" id="srv_serror_rate" placeholder="Srv Serror Rate">
+</div>
+
+<div class="card">
+<h3>Behavior Features</h3>
+
+<input type="number" id="wrong_fragment" placeholder="Wrong Fragment">
+<input type="number" id="urgent" placeholder="Urgent">
+<input type="number" id="hot" placeholder="Hot">
+
+<input type="number" id="num_failed_logins" placeholder="Failed Logins">
+<input type="number" id="logged_in" placeholder="Logged In (0/1)">
+<input type="number" id="num_compromised" placeholder="Compromised">
+
+<input type="number" id="root_shell" placeholder="Root Shell (0/1)">
+<input type="number" id="num_file_creations" placeholder="File Creations">
+<input type="number" id="num_shells" placeholder="Shells">
+</div>
+
+<div class="card">
+<h3>Host Features</h3>
+
+<input type="number" id="dst_host_count" placeholder="Host Count">
+<input type="number" id="dst_host_srv_count" placeholder="Host Service Count">
+
+<input type="number" step="0.01" id="dst_host_same_srv_rate" placeholder="Same Service Rate">
+<input type="number" step="0.01" id="dst_host_diff_srv_rate" placeholder="Diff Service Rate">
+
+<input type="number" step="0.01" id="dst_host_serror_rate" placeholder="Host Serror Rate">
+<input type="number" step="0.01" id="dst_host_srv_serror_rate" placeholder="Host Srv Serror Rate">
+</div>
+
+<button onclick="predict()">Check Intrusion</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+async function predict() {
+
+const data = {
+duration: Number(duration.value),
+protocol_type: protocol_type.value,
+service: service.value,
+flag: flag.value,
+src_bytes: Number(src_bytes.value),
+dst_bytes: Number(dst_bytes.value),
+
+count: Number(count.value),
+srv_count: Number(srv_count.value),
+serror_rate: Number(serror_rate.value),
+srv_serror_rate: Number(srv_serror_rate.value),
+
+wrong_fragment: Number(wrong_fragment.value) || 0,
+        urgent: Number(urgent.value) || 0,
+        hot: Number(hot.value) || 0,
+
+        num_failed_logins: Number(num_failed_logins.value) || 0,
+        logged_in: Number(logged_in.value) || 0,
+        num_compromised: Number(num_compromised.value) || 0,
+
+        root_shell: Number(root_shell.value) || 0,
+        num_file_creations: Number(num_file_creations.value) || 0,
+        num_shells: Number(num_shells.value) || 0,
+
+        dst_host_count: Number(dst_host_count.value) || 0,
+        dst_host_srv_count: Number(dst_host_srv_count.value) || 0,
+
+        dst_host_same_srv_rate: Number(dst_host_same_srv_rate.value) || 0,
+        dst_host_diff_srv_rate: Number(dst_host_diff_srv_rate.value) || 0,
+
+        dst_host_serror_rate: Number(dst_host_serror_rate.value) || 0,
+        dst_host_srv_serror_rate: Number(dst_host_srv_serror_rate.value) || 0
+};
+
+const res = await fetch("http://localhost:3000/predict", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(data)
+});
+
+const result = await res.json();
+
+document.getElementById("result").innerHTML =
+result.prediction === 1
+? `🚨 Intrusion Detected (${(result.confidence*100).toFixed(2)}%)`
+: `✅ Normal Traffic (${(result.confidence*100).toFixed(2)}%)`;
+}
+</script>
+
+</body>
+</html>
